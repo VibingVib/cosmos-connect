@@ -22,7 +22,7 @@ export async function create(req: Request, res: Response) {
 }
 export async function open(req: Request, res: Response) {
   const c = await own(req);
-  const messages = await Message.find({ conversation: c._id }).sort({ createdAt: 1 }).limit(400).lean();
+  const messages = await Message.find({ conversation: c._id }).sort({ createdAt: 1, _id: 1 }).limit(400).lean();
   ok(res, { id: c.id, title: c.title, mode: c.mode, messages: messages.map((m) => ({ id: m._id, role: m.role, content: m.content, createdAt: m.createdAt })) });
 }
 export async function remove(req: Request, res: Response) {
@@ -34,7 +34,7 @@ export async function remove(req: Request, res: Response) {
 export async function send(req: Request, res: Response) {
   const c = await own(req);
   const { content, mode } = v.messageInput.parse(req.body);
-  const history = (await Message.find({ conversation: c._id }).sort({ createdAt: -1 }).limit(10).lean()).reverse();
+  const history = (await Message.find({ conversation: c._id }).sort({ createdAt: -1, _id: -1 }).limit(10).lean()).reverse();
   const remaining = await ai.useAllowance(req.user!._id);
   let reply: string;
   try {
@@ -44,6 +44,7 @@ export async function send(req: Request, res: Response) {
     throw error;
   }
   // Both sides are saved together, so a failed answer never leaves half an exchange.
+  // A question and its answer can share a timestamp, so lists are ordered by ID as well.
   const asked = await Message.create({ conversation: c._id, role: "user", content });
   const answered = await Message.create({ conversation: c._id, role: "assistant", content: reply });
   if (!history.length) c.title = content.length > 60 ? `${content.slice(0, 57)}...` : content;

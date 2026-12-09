@@ -1,4 +1,11 @@
-import * as Astronomy from "astronomy-engine";
+import { createRequire } from "node:module";
+import type * as AstronomyTypes from "astronomy-engine";
+
+// The package's ES module build doesn't say it is one, and Vercel's Node.js can't load it. Its CommonJS build works everywhere.
+const require = createRequire(import.meta.url);
+const Astronomy: typeof AstronomyTypes = require("astronomy-engine");
+type Observer = AstronomyTypes.Observer;
+type Body = AstronomyTypes.Body;
 
 const PHASES = ["New Moon", "First quarter", "Full Moon", "Last quarter"];
 const phaseName = (a: number) =>
@@ -29,7 +36,7 @@ export function moonMonth(year: number, month: number) {
   });
 }
 
-export function upcomingEvents(from: Date, observer?: Astronomy.Observer): SkyEvent[] {
+export function upcomingEvents(from: Date, observer?: Observer): SkyEvent[] {
   const events: SkyEvent[] = [];
 
   let quarter = Astronomy.SearchMoonQuarter(from);
@@ -90,14 +97,14 @@ function conjunctions(from: Date): SkyEvent[] {
   return found;
 }
 
-function altitude(body: Astronomy.Body, date: Date, observer: Astronomy.Observer) {
+function altitude(body: Body, date: Date, observer: Observer) {
   const eq = Astronomy.Equator(body, date, observer, true, true);
   return Astronomy.Horizon(date, observer, eq.ra, eq.dec, "normal").altitude;
 }
 
-export function tonight(observer: Astronomy.Observer, now: Date) {
+export function tonight(observer: Observer, now: Date) {
   const { Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn } = Astronomy.Body;
-  const find = (b: Astronomy.Body, dir: number) => Astronomy.SearchRiseSet(b, observer, dir, now, 1)?.date.toISOString() ?? null;
+  const find = (b: Body, dir: number) => Astronomy.SearchRiseSet(b, observer, dir, now, 1)?.date.toISOString() ?? null;
   return {
     sunset: find(Sun, -1), sunrise: find(Sun, 1),
     bodies: [Moon, Mercury, Venus, Mars, Jupiter, Saturn].map((b) => ({
