@@ -73,7 +73,7 @@ export function Globe({ map, color, seconds = 24, tilt = -0.3, lean = 0.25, vivi
 
     async function start() {
       let image: ImageBitmap;
-      try { image = await createImageBitmap(await (await fetch(`/_next/image?url=${encodeURIComponent(`/textures/${map}.jpg`)}&w=1920&q=75`)).blob(), { imageOrientation: "flipY" }); } catch { return; }
+      try { image = await createImageBitmap(await (await fetch(`/textures/${map}.jpg`)).blob(), { imageOrientation: "flipY" }); } catch { return; }
       await new Promise(requestAnimationFrame);
       if (gone) return image.close();
       gl = canvas.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "low-power" });

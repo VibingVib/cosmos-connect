@@ -5,7 +5,7 @@
     "frontend": { "root": "frontend/", "framework": "nextjs" },
     "backend": {
       "root": "backend/",
-      "framework": "express",
+      "runtime": "node",
       "entrypoint": "src/live.ts",
       "installCommand": "MONGOMS_DISABLE_POSTINSTALL=1 npm ci",
       "buildCommand": "NODE_ENV=production npm run seed"
