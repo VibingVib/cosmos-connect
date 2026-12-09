@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "services": {
+    "frontend": { "root": "frontend/", "framework": "nextjs" },
+    "backend": {
+      "root": "backend/",
+      "framework": "express",
+      "entrypoint": "src/live.ts",
+      "installCommand": "MONGOMS_DISABLE_POSTINSTALL=1 npm ci",
+      "buildCommand": "NODE_ENV=production npm run seed"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}

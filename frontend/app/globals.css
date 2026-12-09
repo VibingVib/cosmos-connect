@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* Black, white and grey. Colour comes from the planets, the Milky Way and NASA's photos.
+   Orange marks something live or above a warning level. Neon green marks the object chosen in the explorer. */
+@theme static {
+  --color-bg: #ffffff;
+  --color-surface: #f3f3f3;
+  --color-raised: #e6e6e6;
+  --color-line: #cfcfcf;
+  --color-ink: #0a0a0a;
+  --color-muted: #454545;
+  --color-signal: #ff5a1f;
+  --color-neon: #39ff14;
+  --color-good: #0b6b3a;
+  --color-warn: #9a3b00;
+  --color-bad: #b80d2e;
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+}
+
+@layer base {
+  :root { --btn: #0a0a0a; --btn-hover: #3a3a3a; --btn-ink: #fff; }
+  html { background: var(--color-bg); color-scheme: light; scroll-padding-top: 6rem; }
+  body { @apply bg-bg text-ink font-sans font-semibold antialiased; line-height: 1.55; }
+  h1, h2 { @apply font-display font-extrabold; line-height: 1.08; text-wrap: balance; letter-spacing: -0.025em; overflow-wrap: break-word; }
+  h3 { @apply font-sans font-extrabold; line-height: 1.25; text-wrap: balance; letter-spacing: -0.01em; }
+  p { text-wrap: pretty; }
+  button, [role="button"], summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  input[type="range"] { accent-color: var(--color-ink); }
+  ::selection { background: #0a0a0a; color: #fff; }
+  main { overflow-x: clip; }
+  /* Pages that end in a full-width block sit right against the footer. */
+  main:not(:has(.flush)) { padding-bottom: 7rem; }
+}
+
+@layer components {
+  /* Headings and big numbers use the wide cut of the same typeface. */
+  h1, h2, .font-display { font-stretch: 114%; }
+  .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6; }
+  .field { @apply w-full rounded-xs border border-muted bg-bg px-4 py-2.5 text-ink placeholder:text-muted transition-colors hover:border-ink focus:border-ink focus:outline-2 focus:-outline-offset-2 focus:outline-ink; }
+  .link { @apply font-bold text-ink underline decoration-1 underline-offset-4 transition-[text-decoration-thickness] hover:decoration-2; }
+
+  /* Blocks. Each one resets the tokens, so anything placed inside stays readable. */
+  .tone-black, .tone-grey, .tone-white, .tone-neon { background-color: var(--color-bg); color: var(--color-ink); }
+  .tone-grey, .tone-white {
+    color-scheme: light;
+    --color-bg: #fff; --color-surface: #f3f3f3; --color-raised: #e6e6e6; --color-line: #cfcfcf; --color-ink: #0a0a0a; --color-muted: #454545; --color-good: #0b6b3a; --color-warn: #9a3b00; --color-bad: #b80d2e;
+    --btn: #0a0a0a; --btn-hover: #3a3a3a; --btn-ink: #fff;
+  }
+  .tone-grey { --color-bg: #f3f3f3; --color-surface: #fff; --color-line: #c4c4c4; }
+  .tone-black {
+    color-scheme: dark;
+    --color-bg: #000; --color-surface: #181818; --color-raised: #2a2a2a; --color-line: #3d3d3d; --color-ink: #fff; --color-muted: #c9c9c9; --color-good: #7ddba5; --color-warn: #ffb27a; --color-bad: #ff9aa8;
+    --btn: #fff; --btn-hover: #d6d6d6; --btn-ink: #0a0a0a;
+  }
+  /* Facts about the object chosen in the explorer. */
+  .tone-neon {
+    color-scheme: dark;
+    --color-bg: #000; --color-surface: #0e1f0a; --color-raised: #17360f; --color-line: #23521a; --color-ink: #e9ffe3; --color-muted: #b4dfa9; --color-good: #39ff14; --color-warn: #ffb27a; --color-bad: #ff9aa8;
+    --btn: #39ff14; --btn-hover: #9dff8a; --btn-ink: #000;
+  }
+  /* Runs a block's colour to both edges of the window from inside .wrap. */
+  .bleed { box-shadow: 0 0 0 100vmax var(--color-bg); clip-path: inset(0 -100vmax); }
+}
+
+/* Motion is limited to turning planets, the flight and a few twinkling stars on the home page, loading marks and a short fade as content arrives. */
+@keyframes turn { to { transform: rotate(360deg); } }
+.orbit { animation: turn 1.1s linear infinite; transform-box: view-box; transform-origin: 20px 20px; }
+@keyframes ping { from { transform: scale(1); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+.ping { animation: ping 2.4s ease-out infinite; }
+@keyframes twinkle { from { opacity: 0.1; } to { opacity: 1; } }
+.twinkle { animation: twinkle 5s ease-in-out infinite alternate; }
+/* Browsers without scroll timelines just show the content. */
+@supports (animation-timeline: view()) {
+  @keyframes reveal { from { opacity: 0; transform: translateY(20px); } }
+  .reveal { animation: reveal 1ms ease-out backwards; animation-timeline: view(); animation-range: entry 0% entry 160px; }
+  @keyframes approach { to { transform: scale(1.35) rotate(-5deg); } }
+  .approach { animation: approach 1ms linear both; animation-timeline: scroll(root); animation-range: 0 550vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+html[data-still] *, html[data-still] *::before, html[data-still] *::after { animation: none !important; }
+@media print {
+  header, footer, .no-print { display: none !important; }
+}
